@@ -1,0 +1,159 @@
+name: sig-clinica-santa-lucia
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: sig-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sig_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sig_dev_password_change_me}
+      POSTGRES_DB: ${POSTGRES_DB:-sig_clinica}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - sig_pgdata:/var/lib/postgresql
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sig_admin} -d ${POSTGRES_DB:-sig_clinica}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  redis:
+    image: redis:7-alpine
+    container_name: sig-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - sig_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    container_name: sig-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-sig_mq}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-sig_mq_password_change_me}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - sig_rabbitmqdata:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  emqx:
+    image: emqx/emqx:5.8
+    container_name: sig-emqx
+    restart: unless-stopped
+    environment:
+      EMQX_NODE_NAME: emqx@sig-emqx
+      EMQX_AUTHORIZATION__NO_MATCH: deny
+      EMQX_AUTHORIZATION__SOURCES__1__TYPE: file
+      EMQX_AUTHORIZATION__SOURCES__1__ENABLE: "true"
+      EMQX_AUTHORIZATION__SOURCES__1__PATH: /opt/emqx/etc/acl.conf
+    ports:
+      - "${EMQX_MQTT_PORT:-1883}:1883"
+      - "${EMQX_MQTTS_PORT:-8883}:8883"
+      - "${EMQX_DASHBOARD_PORT:-18083}:18083"
+    volumes:
+      - sig_emqxdata:/opt/emqx/data
+      - ../../iot/broker/acl.conf:/opt/emqx/etc/acl.conf:ro
+    healthcheck:
+      test: ["CMD", "/opt/emqx/bin/emqx", "ctl", "status"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    container_name: sig-minio
+    restart: unless-stopped
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-sig_minio_admin}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-sig_minio_secret_change_me}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - sig_miniodata:/data
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.1
+    container_name: sig-keycloak
+    restart: unless-stopped
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin_dev_change_me}
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "${KEYCLOAK_PORT:-8080}:8080"
+    volumes:
+      - ./keycloak/realm-clinica-santa-lucia.json:/opt/keycloak/data/import/realm-clinica-santa-lucia.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && echo -e 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && cat <&3 | grep -q '200 OK'"]
+      interval: 15s
+      timeout: 5s
+      retries: 15
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.119.0
+    container_name: sig-otel-collector
+    restart: unless-stopped
+    command: ["--config=/etc/otelcol-contrib/config.yaml"]
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+      - "8889:8889"
+      - "13133:13133"
+    volumes:
+      - ../observability/otel-collector-config.yaml:/etc/otelcol-contrib/config.yaml:ro
+
+  # Servicios opcionales de Equipo 3 (levantar con: docker compose --profile full up -d)
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: sig-n8n
+    profiles: ["automation", "full"]
+    restart: unless-stopped
+    environment:
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:-change_me_32_chars_encryption_key_n8n}
+      GENERIC_TIMEZONE: America/Guayaquil
+    ports:
+      - "${N8N_PORT:-5678}:5678"
+    volumes:
+      - sig_n8ndata:/home/node/.n8n
+
+  metabase:
+    image: metabase/metabase:latest
+    container_name: sig-metabase
+    profiles: ["bi", "full"]
+    restart: unless-stopped
+    ports:
+      - "${METABASE_PORT:-3002}:3000"
+    volumes:
+      - sig_metabasedata:/metabase-data
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  sig_pgdata:
+  sig_redisdata:
+  sig_rabbitmqdata:
+  sig_emqxdata:
+  sig_miniodata:
+  sig_n8ndata:
+  sig_metabasedata:

@@ -1,0 +1,16 @@
+# Override liviano para pruebas automatizadas (CI / integración local)
+# Uso: docker compose -f infra/docker/docker-compose.yml -f infra/docker/docker-compose.test.yml up -d postgres redis rabbitmq minio
+
+services:
+  postgres:
+    ports:
+      - "5432:5432"
+  redis:
+    ports:
+      - "6379:6379"
+  rabbitmq:
+    ports:
+      - "5672:5672"
+  minio:
+    ports:
+      - "9000:9000"

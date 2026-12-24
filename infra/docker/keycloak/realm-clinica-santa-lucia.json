@@ -1,0 +1,151 @@
+{
+  "realm": "clinica-santa-lucia",
+  "enabled": true,
+  "displayName": "Clínica Santa Lucía — SIG Custodia",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "roles": {
+    "realm": [
+      { "name": "medico", "description": "Registra encuentros y consulta CRM 360 de su sede" },
+      { "name": "enfermeria", "description": "Registra retiros controlados y los vincula a expedientes de su sede" },
+      { "name": "farmacia", "description": "Gestiona lotes FEFO, recepción SCM, cuarentena y reposición" },
+      { "name": "facturacion", "description": "Concilia retiros cerrados y emite facturación simulada" },
+      { "name": "gerencia", "description": "Centro gerencial multi-sede, BI, IA y aprobaciones críticas" },
+      { "name": "auditoria", "description": "Solo lectura global de auditoría, evidencias y trazabilidad" },
+      { "name": "admin_ti", "description": "Administración de identidades, sedes, dispositivos IoT y salud" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "sig-backend",
+      "name": "SIG Backend API",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "sig-backend-dev-secret-change-me",
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": true,
+      "redirectUris": ["http://localhost:3000/*", "http://localhost:3001/*"],
+      "webOrigins": ["http://localhost:3000", "http://localhost:3001"],
+      "protocolMappers": [
+        {
+          "name": "branch_codes",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "branch_codes",
+            "claim.name": "branch_codes",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "sig-web",
+      "name": "SIG Web Next.js 16",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": ["http://localhost:3000/*"],
+      "webOrigins": ["http://localhost:3000"]
+    },
+    {
+      "clientId": "sig-mobile",
+      "name": "SIG Mobile Expo SDK 57",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": ["sigclinica://*", "exp://*"]
+    }
+  ],
+  "users": [
+    {
+      "username": "medico.norte",
+      "email": "medico.norte@clinicasantalucia.ec",
+      "firstName": "Carlos",
+      "lastName": "Mendoza",
+      "enabled": true,
+      "emailVerified": true,
+      "attributes": { "branch_codes": ["sede-norte"] },
+      "credentials": [{ "type": "password", "value": "Clinica2026!", "temporary": false }],
+      "realmRoles": ["medico"]
+    },
+    {
+      "username": "enfermeria.norte",
+      "email": "enfermeria.norte@clinicasantalucia.ec",
+      "firstName": "Lucía",
+      "lastName": "Paredes",
+      "enabled": true,
+      "emailVerified": true,
+      "attributes": { "branch_codes": ["sede-norte"] },
+      "credentials": [{ "type": "password", "value": "Clinica2026!", "temporary": false }],
+      "realmRoles": ["enfermeria"]
+    },
+    {
+      "username": "farmacia.norte",
+      "email": "farmacia.norte@clinicasantalucia.ec",
+      "firstName": "Andrés",
+      "lastName": "Vera",
+      "enabled": true,
+      "emailVerified": true,
+      "attributes": { "branch_codes": ["sede-norte"] },
+      "credentials": [{ "type": "password", "value": "Clinica2026!", "temporary": false }],
+      "realmRoles": ["farmacia"]
+    },
+    {
+      "username": "facturacion.norte",
+      "email": "facturacion.norte@clinicasantalucia.ec",
+      "firstName": "Sofía",
+      "lastName": "Zambrano",
+      "enabled": true,
+      "emailVerified": true,
+      "attributes": { "branch_codes": ["sede-norte"] },
+      "credentials": [{ "type": "password", "value": "Clinica2026!", "temporary": false }],
+      "realmRoles": ["facturacion"]
+    },
+    {
+      "username": "gerencia.global",
+      "email": "gerencia@clinicasantalucia.ec",
+      "firstName": "Valeria",
+      "lastName": "Torres",
+      "enabled": true,
+      "emailVerified": true,
+      "attributes": { "branch_codes": ["sede-norte", "sede-sur"] },
+      "credentials": [{ "type": "password", "value": "Clinica2026!", "temporary": false }],
+      "realmRoles": ["gerencia"]
+    },
+    {
+      "username": "auditoria.global",
+      "email": "auditoria@clinicasantalucia.ec",
+      "firstName": "Diego",
+      "lastName": "Rojas",
+      "enabled": true,
+      "emailVerified": true,
+      "attributes": { "branch_codes": ["sede-norte", "sede-sur"] },
+      "credentials": [{ "type": "password", "value": "Clinica2026!", "temporary": false }],
+      "realmRoles": ["auditoria"]
+    },
+    {
+      "username": "admin.ti",
+      "email": "admin.ti@clinicasantalucia.ec",
+      "firstName": "Jairo",
+      "lastName": "Salvatierra",
+      "enabled": true,
+      "emailVerified": true,
+      "attributes": { "branch_codes": ["sede-norte", "sede-sur"] },
+      "credentials": [{ "type": "password", "value": "Clinica2026!", "temporary": false }],
+      "realmRoles": ["admin_ti"]
+    }
+  ]
+}
