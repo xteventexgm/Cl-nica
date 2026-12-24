@@ -1,0 +1,49 @@
+# Dependencias
+node_modules/
+.pnpm-store/
+.bun/
+
+# Builds y caches
+dist/
+build/
+.next/
+out/
+.expo/
+.turbo/
+*.tsbuildinfo
+
+# Variables de entorno y secretos (NUNCA subir al repositorio)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+secrets/
+
+# Logs y reportes temporales
+logs/
+*.log
+npm-debug.log*
+coverage/
+playwright-report/
+test-results/
+automatizaciones/backups/dumps/
+
+# Python (analítica / predictivo)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Firmware / Arduino / PlatformIO
+.pio/
+
+# SO e IDEs
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/

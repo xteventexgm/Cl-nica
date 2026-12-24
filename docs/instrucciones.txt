@@ -1,0 +1,294 @@
+este es el enunciado del proyecto
+20397.09.A.D.26-2
+UNIDAD IV
+Proyecto Final
+
+Proyecto Final
+Requisitos de finalización
+Apertura: lunes, 7 de septiembre de 2026, 13:30
+Cierre: miércoles, 6 de enero de 2027, 13:30
+SISTEMAS DE INFORMACIÓN GERENCIAL
+
+PROYECTO FINAL
+
+1. Datos General
+
+Diseñar, implementar, desplegar y defender un Sistema de Información Gerencial empresarial de alta complejidad que integre operación transaccional, CRM, ERP, SCM, inteligencia de negocios, analítica, inteligencia artificial, Internet de las Cosas (IoT), automatización, interoperabilidad, seguridad, observabilidad y modelamiento de procesos. La solución deberá demostrar cómo los datos operacionales e IoT se convierten en información, indicadores, alertas y decisiones gerenciales.
+
+2. Escenario 
+
+Una organización "Nombre de su Empresa" opera en varias sedes, bodegas, puntos de venta, canales web y móviles. Administra clientes, productos, compras, proveedores, inventario, órdenes, entregas y activos físicos. Presenta datos fragmentados, procesos manuales, baja trazabilidad, sobrecostos, diferencias de inventario y limitada capacidad de anticipación. La dirección requiere un SIG unificado capaz de integrar información empresarial y telemetría IoT para supervisar operaciones en tiempo real y apoyar decisiones tácticas y estratégicas.
+
+3. Objetivo del proyecto
+
+Implementar un Sistema de Información Gerencial inteligente, integrado y escalable que articule procesos empresariales, datos transaccionales, IoT, analítica e inteligencia artificial para apoyar la gestión y la toma de decisiones.
+
+4. Módulos funcionales 
+
+·        Identidad, usuarios, sedes, roles, permisos y segregación de funciones.
+
+·        CRM: clientes, prospectos, oportunidades, historial 360°, segmentación y alertas.
+
+·        ERP: productos/servicios, compras, ventas, inventario, movimientos, costos y facturación simulada.
+
+·        SCM: proveedores, abastecimiento, órdenes de compra, recepción, reposición y seguimiento.
+
+·        Workflow de aprobaciones para operaciones críticas.
+
+·        Centro gerencial con KPI, metas, alertas, tendencias, drill-down y filtros.
+
+·        BI y analítica descriptiva, diagnóstica y al menos un componente predictivo.
+
+·        Asistente gerencial con IA capaz de consultar información autorizada y explicar indicadores.
+
+·        Gestión documental y evidencias.
+
+·        Auditoría de operaciones sensibles.
+
+·        Aplicación web y aplicación móvil conectadas a las mismas APIs empresariales.
+
+·        Módulo IoT con telemetría en tiempo real, reglas, alertas, almacenamiento histórico e integración con procesos SIG.
+
+5. Subsistema IoT 
+
+·        Implementar al menos 2 tipos de dispositivos/sensores reales o simulados. Ejemplos: temperatura/humedad de bodega, nivel de stock, consumo energético, ubicación de activo, apertura de puerta, estado de equipo o contador de producción.
+
+·        Utilizar MQTT 5.0 sobre broker EMQX o Mosquitto equivalente.
+
+·        Definir una convención de tópicos MQTT por organización, sede, dispositivo y tipo de telemetría.
+
+·        Aplicar QoS apropiado según criticidad y justificar la selección.
+
+·        Gestionar identidad/autenticación de dispositivos y autorización por tópico.
+
+·        Publicar telemetría periódica y eventos excepcionales.
+
+·        Ingerir los mensajes desde el backend mediante un servicio IoT desacoplado.
+
+·        Validar esquema, rango, timestamp, identificador de dispositivo y duplicados.
+
+·        Persistir telemetría histórica en PostgreSQL; puede incorporarse TimescaleDB u otra extensión/servicio temporal si el equipo lo justifica.
+
+·        Generar al menos 2 reglas automáticas de alerta.
+
+·        Visualizar telemetría en tiempo real mediante WebSocket o SSE.
+
+·        Construir al menos 1 KPI gerencial derivado de información IoT.
+
+·        Integrar al menos un evento IoT con un proceso ERP o SCM.
+
+·        Relacionar al menos un flujo IoT con el módulo de IA o analítica.
+
+ 
+
+ 6. Arquitectura tecnológica
+
+CAPA
+
+TECNOLOGÍA / CONFIGURACIÓN
+
+Frontend web
+
+React 19.2 + Next.js 16.x + TypeScript. App Router, componentes accesibles, SSR/Server Components cuando sea pertinente, formularios tipados, manejo de caché y errores.
+
+Aplicación móvil
+
+React Native + Expo SDK 57 + TypeScript + Expo Router; usar development build para capacidades nativas cuando corresponda.
+
+Backend
+
+Node.js 24 LTS + NestJS 11 + TypeScript. Arquitectura modular por dominios; DTO/validation; API REST versionada; OpenAPI.
+
+Persistencia
+
+PostgreSQL 18.x. Constraints, índices, transacciones, migraciones, roles, backup/restore y consultas optimizadas.
+
+ORM/acceso
+
+Prisma, TypeORM o query builder equivalente, con justificación. Las consultas críticas deben poder explicarse.
+
+Caché / coordinación
+
+Redis para caché, sesiones, rate limiting, colas ligeras o coordinación cuando sea necesario.
+
+Mensajería empresarial
+
+RabbitMQ o Kafka para eventos de negocio asíncronos cuando exista justificación.
+
+IoT
+
+MQTT 5.0 + EMQX 5.8 LTS o equivalente. TLS/MQTTS, ACL por tópico, sesiones y QoS justificados.
+
+Tiempo real
+
+WebSocket/SSE para dashboards, alertas y estado operacional.
+
+BI / analítica
+
+Pipeline ETL/ELT reproducible, modelo analítico y dashboard. Herramienta BI libre o comercial disponible para el equipo.
+
+IA
+
+Modelo/proveedor intercambiable detrás de una capa de servicio. RAG opcional/justificado; protección de datos; logging y evaluación.
+
+Contenedores
+
+Docker y Docker Compose para entorno reproducible.
+
+CI/CD
+
+Pipeline con lint, pruebas, build, revisión de dependencias/secretos y despliegue automatizado.
+
+Observabilidad
+
+OpenTelemetry Collector + trazas, métricas y logs; dashboard de salud y alertas.
+
+Seguridad
+
+OIDC/OAuth 2.0, RBAC, HTTPS, secretos externos, validación de entradas y controles alineados con OWASP.
+
+Cloud
+
+Despliegue en nube o infraestructura equivalente. Kubernetes solo si la arquitectura y escala justifican su uso.
+
+7. Arquitectura lógica
+
+Canales Web/Móvil → API Gateway/BFF → Servicios de dominio SIG → PostgreSQL/Redis → Eventos empresariales → BI/IA. En paralelo: Dispositivos IoT → MQTT Broker → Servicio de Ingesta IoT → reglas/eventos → almacenamiento → analítica/IA → dashboard/alertas → decisión gerencial.
+
+8. Configuraciones técnicas
+
+·        Configuración por ambientes: development, test y production.
+
+·        Variables y secretos fuera del repositorio.
+
+·        API versionada y documentada con OpenAPI.
+
+·        Rate limiting y protección contra abuso.
+
+·        CORS definido explícitamente.
+
+·        Health checks para backend, base de datos, broker MQTT y servicios críticos.
+
+·        Migraciones de base de datos automatizadas.
+
+·        Backups y demostración de restauración.
+
+·        Índices documentados para consultas críticas.
+
+·        Logs estructurados con correlation/trace ID.
+
+·        Trazas distribuidas con OpenTelemetry.
+
+·        TLS para tráfico público y MQTTS para IoT cuando el entorno lo permita.
+
+·        ACL MQTT que eviten publicación/suscripción fuera del ámbito del dispositivo.
+
+·        Política de reintentos e idempotencia para operaciones/eventos críticos.
+
+·        Manejo de dispositivos desconectados, telemetría tardía y mensajes duplicados.
+
+9. Casos de complejidad
+
+·        Concurrencia de inventario: evitar sobreventa ante solicitudes simultáneas.
+
+·        Idempotencia de una operación crítica.
+
+·        Fallo parcial de un servicio/evento y estrategia de compensación.
+
+·        Desconexión de un dispositivo IoT y recuperación posterior.
+
+·        Telemetría duplicada o fuera de rango.
+
+·        Alerta IoT que genere una acción sobre ERP/SCM.
+
+·        Control de acceso por sede/rol.
+
+·        Consulta gerencial de IA que no pueda revelar información no autorizada.
+
+·        Degradación controlada si un servicio no crítico deja de responder.
+
+·        Cambio inesperado introducido por el docente durante la ejecución.
+
+10. BI, KPI e IA
+
+·        Mínimo 8 KPI gerenciales.
+
+·        Mínimo 1 KPI proveniente de IoT.
+
+·        Mínimo 3 visualizaciones con drill-down.
+
+·        Analítica descriptiva y diagnóstica obligatorias.
+
+·        Un caso predictivo o de pronóstico con métrica de evaluación.
+
+·        Asistente IA con respuestas sustentadas en datos autorizados.
+
+·        Las cifras generadas por IA deben provenir de consultas o servicios verificables.
+
+·        Documentar privacidad, alucinación, sesgo, prompt injection, costo y dependencia de proveedor.
+
+11. BPM y BPMN
+
+·        Modelar dos procesos críticos AS-IS.
+
+·        Identificar cuellos de botella, duplicidades, fallos de información y riesgos.
+
+·        Construir los respectivos modelos TO-BE.
+
+·        Al menos uno de los procesos TO-BE debe incorporar eventos o datos IoT.
+
+·        Construir matriz AS-IS → problema → cambio → módulo/servicio → beneficio → KPI.
+
+·        Demostrar trazabilidad entre los procesos BPMN y la solución implementada.
+
+12. Calidad y pruebas
+
+·        Pruebas unitarias sobre reglas críticas.
+
+·        Pruebas de integración API/base de datos.
+
+·        Pruebas end-to-end de mínimo 3 flujos.
+
+·        Pruebas de MQTT: publicación, suscripción, QoS, ACL y reconexión.
+
+·        Prueba de carga sobre al menos un flujo crítico.
+
+·        Pruebas de autorización negativa.
+
+·        Escaneo de dependencias y secretos.
+
+·        Evidencia de backup/restore.
+
+·        Informe de incidentes técnicos y correcciones.
+
+13. Entregables
+
+·        Repositorio(s) con historial real de trabajo.
+
+·        Web desplegada y móvil ejecutable.
+
+·        Backend/API desplegado y documentado.
+
+·        Broker MQTT operativo y simuladores/dispositivos demostrables.
+
+·        Modelo de datos y diccionario de datos.
+
+·        Diagramas C4: contexto, contenedores y componentes.
+
+·        Diagrama de despliegue.
+
+·        Diagramas BPMN AS-IS y TO-BE.
+
+·        Dashboard BI y catálogo de KPI.
+
+·        Informe técnico de IoT: dispositivos, tópicos, QoS, seguridad, reglas y telemetría.
+
+·        Informe de arquitectura, ADR, seguridad, resiliencia y observabilidad.
+
+·        Informe de pruebas.
+
+·        Manual de instalación/configuración/despliegue.
+
+·        Manual ejecutivo para gerencia.
+
+·        Defensa técnica y gerencial.

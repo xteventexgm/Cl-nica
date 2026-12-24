@@ -1,0 +1,3065 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v1/health/live": {
+      "get": {
+        "operationId": "HealthController_live",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Sonda de vida (liveness) del backend",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/api/v1/health/ready": {
+      "get": {
+        "operationId": "HealthController_ready",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Sonda de disponibilidad (readiness) validando PostgreSQL, Redis, RabbitMQ, EMQX y MinIO",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/api/v1/auth/dev-token": {
+      "post": {
+        "operationId": "IdentityController_issueDevToken",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DevTokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Emite token JWT local (solo development/test en AUTH_MODE=hybrid; deshabilitado en producción)",
+        "tags": [
+          "Identity & Configuration"
+        ]
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "operationId": "IdentityController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Perfil autenticado, rol y sedes autorizadas del usuario actual",
+        "tags": [
+          "Identity & Configuration"
+        ]
+      }
+    },
+    "/api/v1/branches": {
+      "get": {
+        "operationId": "IdentityController_listBranches",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar sedes autorizadas para el usuario",
+        "tags": [
+          "Identity & Configuration"
+        ]
+      },
+      "post": {
+        "operationId": "IdentityController_createBranch",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBranchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Crear nueva sede (solo ADMIN_TI)",
+        "tags": [
+          "Identity & Configuration"
+        ]
+      }
+    },
+    "/api/v1/cabinets": {
+      "get": {
+        "operationId": "IdentityController_listCabinets",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar gabinetes de seguridad de las sedes autorizadas",
+        "tags": [
+          "Identity & Configuration"
+        ]
+      },
+      "post": {
+        "operationId": "IdentityController_createCabinet",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCabinetDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Registrar nuevo gabinete (solo ADMIN_TI)",
+        "tags": [
+          "Identity & Configuration"
+        ]
+      }
+    },
+    "/api/v1/cabinets/{id}/status": {
+      "patch": {
+        "operationId": "IdentityController_updateCabinetStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCabinetStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Actualizar estado operacional de un gabinete",
+        "tags": [
+          "Identity & Configuration"
+        ]
+      }
+    },
+    "/api/v1/users": {
+      "get": {
+        "operationId": "IdentityController_listUsers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar usuarios y asignación de roles/sedes",
+        "tags": [
+          "Identity & Configuration"
+        ]
+      },
+      "post": {
+        "operationId": "IdentityController_createUser",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Provisionar usuario OIDC en el SIG (solo ADMIN_TI)",
+        "tags": [
+          "Identity & Configuration"
+        ]
+      }
+    },
+    "/api/v1/settings": {
+      "get": {
+        "operationId": "IdentityController_listSettings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Consultar parámetros de negocio (umbrales FEFO, escalamiento, cadena de frío)",
+        "tags": [
+          "Identity & Configuration"
+        ]
+      }
+    },
+    "/api/v1/settings/{key}": {
+      "patch": {
+        "operationId": "IdentityController_updateSetting",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSettingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Actualizar parámetro de negocio sin redesplegar código",
+        "tags": [
+          "Identity & Configuration"
+        ]
+      }
+    },
+    "/api/v1/crm/patients": {
+      "get": {
+        "operationId": "CrmController_listPatients",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "segment",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar pacientes con filtro por sede y segmentación",
+        "tags": [
+          "CRM 360°"
+        ]
+      },
+      "post": {
+        "operationId": "CrmController_createPatient",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePatientDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Registrar paciente en la sede autorizada",
+        "tags": [
+          "CRM 360°"
+        ]
+      }
+    },
+    "/api/v1/crm/patients/{id}/360": {
+      "get": {
+        "operationId": "CrmController_getPatient360",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Historial 360° del paciente: expedientes, retiros, facturación, oportunidades y alertas",
+        "tags": [
+          "CRM 360°"
+        ]
+      }
+    },
+    "/api/v1/crm/opportunities": {
+      "get": {
+        "operationId": "CrmController_listOpportunities",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar oportunidades/tratamientos programados de alto costo",
+        "tags": [
+          "CRM 360°"
+        ]
+      },
+      "post": {
+        "operationId": "CrmController_createOpportunity",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOpportunityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Crear oportunidad / derivación clínica",
+        "tags": [
+          "CRM 360°"
+        ]
+      }
+    },
+    "/api/v1/crm/opportunities/{id}/stage": {
+      "patch": {
+        "operationId": "CrmController_updateOpportunityStage",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOpportunityStageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Actualizar etapa de oportunidad clínica",
+        "tags": [
+          "CRM 360°"
+        ]
+      }
+    },
+    "/api/v1/crm/encounters": {
+      "get": {
+        "operationId": "CrmController_listEncounters",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar expedientes/encuentros clínicos (filtrable por estado ACTIVO)",
+        "tags": [
+          "CRM 360°"
+        ]
+      },
+      "post": {
+        "operationId": "CrmController_createEncounter",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEncounterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Abrir nuevo expediente clínico activo (solo MEDICO)",
+        "tags": [
+          "CRM 360°"
+        ]
+      }
+    },
+    "/api/v1/crm/encounters/{id}/close": {
+      "patch": {
+        "operationId": "CrmController_closeEncounter",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cerrar expediente clínico",
+        "tags": [
+          "CRM 360°"
+        ]
+      }
+    },
+    "/api/v1/crm/alerts": {
+      "get": {
+        "operationId": "CrmController_listAlerts",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar alertas clínicas CRM",
+        "tags": [
+          "CRM 360°"
+        ]
+      },
+      "post": {
+        "operationId": "CrmController_createAlert",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePatientAlertDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Registrar alerta clínica sobre paciente",
+        "tags": [
+          "CRM 360°"
+        ]
+      }
+    },
+    "/api/v1/erp/products": {
+      "get": {
+        "operationId": "ErpController_listProducts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Catálogo de medicamentos controlados e insumos de alto costo",
+        "tags": [
+          "ERP & FEFO"
+        ]
+      },
+      "post": {
+        "operationId": "ErpController_createProduct",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Registrar nuevo producto en el catálogo ERP",
+        "tags": [
+          "ERP & FEFO"
+        ]
+      }
+    },
+    "/api/v1/erp/batches": {
+      "get": {
+        "operationId": "ErpController_listBatches",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar lotes ordenados por FEFO (vencimiento ascendente)",
+        "tags": [
+          "ERP & FEFO"
+        ]
+      },
+      "post": {
+        "operationId": "ErpController_createBatch",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ingresar nuevo lote al inventario con trazabilidad de movimiento",
+        "tags": [
+          "ERP & FEFO"
+        ]
+      }
+    },
+    "/api/v1/erp/batches/fefo-suggestion": {
+      "get": {
+        "operationId": "ErpController_suggestFefo",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sugerencia FEFO (lote más próximo a vencer elegible) para retiro",
+        "tags": [
+          "ERP & FEFO"
+        ]
+      }
+    },
+    "/api/v1/erp/movements": {
+      "get": {
+        "operationId": "ErpController_listMovements",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "batchId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Libro mayor de movimientos de inventario",
+        "tags": [
+          "ERP & FEFO"
+        ]
+      }
+    },
+    "/api/v1/erp/wastage": {
+      "get": {
+        "operationId": "ErpController_listWastage",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar registros y solicitudes de merma",
+        "tags": [
+          "ERP & FEFO"
+        ]
+      },
+      "post": {
+        "operationId": "ErpController_createWastage",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWastageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Solicitar registro de merma (crea aprobación gerencial con SoD)",
+        "tags": [
+          "ERP & FEFO"
+        ]
+      }
+    },
+    "/api/v1/withdrawals": {
+      "get": {
+        "operationId": "WithdrawalsController_list",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar retiros controlados de las sedes autorizadas",
+        "tags": [
+          "Withdrawals (Custodia)"
+        ]
+      },
+      "post": {
+        "operationId": "WithdrawalsController_create",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Clave idempotente obligatoria para evitar retiros duplicados en reintentos",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWithdrawalDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Registrar retiro controlado (SELECT FOR UPDATE + FEFO + R1 sin expediente + R2 bloqueo vencidos)",
+        "tags": [
+          "Withdrawals (Custodia)"
+        ]
+      }
+    },
+    "/api/v1/withdrawals/{id}": {
+      "get": {
+        "operationId": "WithdrawalsController_getById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Detalle completo de un retiro controlado",
+        "tags": [
+          "Withdrawals (Custodia)"
+        ]
+      }
+    },
+    "/api/v1/withdrawals/{id}/link-encounter": {
+      "patch": {
+        "operationId": "WithdrawalsController_linkEncounter",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkEncounterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Vincular un retiro PENDIENTE_EXPEDIENTE a un expediente ACTIVO",
+        "tags": [
+          "Withdrawals (Custodia)"
+        ]
+      }
+    },
+    "/api/v1/withdrawals/{id}/close": {
+      "post": {
+        "operationId": "WithdrawalsController_close",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseWithdrawalDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cerrar retiro registrando cantidad realmente usada (devuelve sobrantes al lote)",
+        "tags": [
+          "Withdrawals (Custodia)"
+        ]
+      }
+    },
+    "/api/v1/withdrawals/{id}/reject": {
+      "post": {
+        "operationId": "WithdrawalsController_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectWithdrawalDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rechazar retiro abierto y reintegrar stock al lote",
+        "tags": [
+          "Withdrawals (Custodia)"
+        ]
+      }
+    },
+    "/api/v1/billing/invoices": {
+      "get": {
+        "operationId": "BillingController_listInvoices",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar facturas simuladas por sede",
+        "tags": [
+          "Billing (Facturación Simulada)"
+        ]
+      }
+    },
+    "/api/v1/billing/compensations": {
+      "get": {
+        "operationId": "BillingController_listCompensations",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar compensaciones de facturación ejecutadas (BillingFailed)",
+        "tags": [
+          "Billing (Facturación Simulada)"
+        ]
+      }
+    },
+    "/api/v1/billing/invoices/from-withdrawal/{withdrawalId}": {
+      "post": {
+        "operationId": "BillingController_billWithdrawal",
+        "parameters": [
+          {
+            "name": "withdrawalId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillWithdrawalDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Emitir factura simulada por lo consumido en un retiro cerrado (con compensación automática ante fallo)",
+        "tags": [
+          "Billing (Facturación Simulada)"
+        ]
+      }
+    },
+    "/api/v1/scm/suppliers": {
+      "get": {
+        "operationId": "ScmController_listSuppliers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar proveedores activos",
+        "tags": [
+          "SCM (Abastecimiento)"
+        ]
+      },
+      "post": {
+        "operationId": "ScmController_createSupplier",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSupplierDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Registrar proveedor",
+        "tags": [
+          "SCM (Abastecimiento)"
+        ]
+      }
+    },
+    "/api/v1/scm/purchase-orders": {
+      "get": {
+        "operationId": "ScmController_listPurchaseOrders",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar órdenes de compra por sede",
+        "tags": [
+          "SCM (Abastecimiento)"
+        ]
+      },
+      "post": {
+        "operationId": "ScmController_createPurchaseOrder",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePurchaseOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Crear orden de compra en borrador",
+        "tags": [
+          "SCM (Abastecimiento)"
+        ]
+      }
+    },
+    "/api/v1/scm/purchase-orders/{id}/submit": {
+      "post": {
+        "operationId": "ScmController_submitPurchaseOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Enviar OC a aprobación gerencial (SoD)",
+        "tags": [
+          "SCM (Abastecimiento)"
+        ]
+      }
+    },
+    "/api/v1/scm/purchase-orders/{id}/receive": {
+      "post": {
+        "operationId": "ScmController_receivePurchaseOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceivePurchaseOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Recibir OC con control térmico y crear lotes FEFO automáticamente",
+        "tags": [
+          "SCM (Abastecimiento)"
+        ]
+      }
+    },
+    "/api/v1/scm/replenishment-alerts": {
+      "get": {
+        "operationId": "ScmController_listReplenishmentAlerts",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Alertas de reposición generadas por stock mínimo o cuarentena IoT",
+        "tags": [
+          "SCM (Abastecimiento)"
+        ]
+      }
+    },
+    "/api/v1/workflow/approvals": {
+      "get": {
+        "operationId": "WorkflowController_listApprovals",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar solicitudes de aprobación de sedes autorizadas",
+        "tags": [
+          "Workflow & Approvals (SoD)"
+        ]
+      }
+    },
+    "/api/v1/workflow/approvals/{id}/approve": {
+      "post": {
+        "operationId": "WorkflowController_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovalDecisionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Aprobar solicitud crítica (aplica Segregación de Funciones SoD)",
+        "tags": [
+          "Workflow & Approvals (SoD)"
+        ]
+      }
+    },
+    "/api/v1/workflow/approvals/{id}/reject": {
+      "post": {
+        "operationId": "WorkflowController_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovalDecisionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rechazar solicitud crítica (aplica Segregación de Funciones SoD)",
+        "tags": [
+          "Workflow & Approvals (SoD)"
+        ]
+      }
+    },
+    "/api/v1/workflow/approvals/escalate-overdue": {
+      "post": {
+        "operationId": "WorkflowController_escalateOverdue",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Disparar barrido de escalamiento de aprobaciones vencidas (F2)",
+        "tags": [
+          "Workflow & Approvals (SoD)"
+        ]
+      }
+    },
+    "/api/v1/documents": {
+      "post": {
+        "operationId": "DocumentsController_upload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadDocumentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cargar evidencia documental a MinIO con registro SHA-256",
+        "tags": [
+          "Documents (MinIO S3 + SHA-256)"
+        ]
+      },
+      "get": {
+        "operationId": "DocumentsController_list",
+        "parameters": [
+          {
+            "name": "entityType",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar evidencias documentales por entidad y sede",
+        "tags": [
+          "Documents (MinIO S3 + SHA-256)"
+        ]
+      }
+    },
+    "/api/v1/documents/{id}/download-url": {
+      "get": {
+        "operationId": "DocumentsController_getDownloadUrl",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Generar URL firmada temporal (5 min) con verificación SHA-256",
+        "tags": [
+          "Documents (MinIO S3 + SHA-256)"
+        ]
+      }
+    },
+    "/api/v1/audit/logs": {
+      "get": {
+        "operationId": "AuditController_listLogs",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "actorId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "resourceType",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "traceId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "perPage",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Consultar registros inmutables de auditoría (append-only)",
+        "tags": [
+          "Audit"
+        ]
+      }
+    },
+    "/api/v1/audit/logs/{id}": {
+      "get": {
+        "operationId": "AuditController_getById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Detalle de un evento de auditoría",
+        "tags": [
+          "Audit"
+        ]
+      }
+    },
+    "/api/v1/iot/devices": {
+      "get": {
+        "operationId": "IotController_listDevices",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar dispositivos IoT y estado de conectividad por sede",
+        "tags": [
+          "IoT & Real-Time SSE"
+        ]
+      }
+    },
+    "/api/v1/iot/telemetry": {
+      "get": {
+        "operationId": "IotController_listTelemetry",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "deviceId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Consultar telemetría histórica IoT por sede o dispositivo",
+        "tags": [
+          "IoT & Real-Time SSE"
+        ]
+      }
+    },
+    "/api/v1/iot/alerts": {
+      "get": {
+        "operationId": "IotController_listAlerts",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar alertas IoT (R3 temperatura, R4 offline)",
+        "tags": [
+          "IoT & Real-Time SSE"
+        ]
+      }
+    },
+    "/api/v1/iot/commands/lock": {
+      "post": {
+        "operationId": "IotController_sendLockCommand",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CabinetLockCommandDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Enviar comando idempotente cmd/bloqueo (QoS 1) a un gabinete de seguridad",
+        "tags": [
+          "IoT & Real-Time SSE"
+        ]
+      }
+    },
+    "/api/v1/iot/events/temperature": {
+      "post": {
+        "operationId": "IotController_ingestTemperature",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IngestTemperatureOutOfRangeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ingerir evento térmico (misma lógica idempotente del consumidor RabbitMQ R3 → cuarentena ERP + alerta SCM)",
+        "tags": [
+          "IoT & Real-Time SSE"
+        ]
+      }
+    },
+    "/api/v1/iot/events/offline": {
+      "post": {
+        "operationId": "IotController_ingestOffline",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IngestDeviceOfflineDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Registrar evento DeviceOffline (Regla R4 → modo degradado manual + SSE)",
+        "tags": [
+          "IoT & Real-Time SSE"
+        ]
+      }
+    },
+    "/api/v1/iot/stream": {
+      "get": {
+        "operationId": "IotController_streamAlerts",
+        "parameters": [
+          {
+            "name": "sede",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Stream SSE en tiempo real de alertas IoT y estado filtrado por sede",
+        "tags": [
+          "IoT & Real-Time SSE"
+        ]
+      }
+    },
+    "/api/v1/analytics/kpis": {
+      "get": {
+        "operationId": "AnalyticsController_getKpis",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Consultar los 10 KPI oficiales (8 gerenciales + 2 IoT) filtrados por sede",
+        "tags": [
+          "Analytics & BI (10 KPIs)"
+        ]
+      }
+    },
+    "/api/v1/analytics/drilldown": {
+      "get": {
+        "operationId": "AnalyticsController_getDrilldown",
+        "parameters": [
+          {
+            "name": "level",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cabinetId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Drill-down gerencial de 3 niveles: sede → gabinete → lote",
+        "tags": [
+          "Analytics & BI (10 KPIs)"
+        ]
+      }
+    },
+    "/api/v1/analytics/forecast": {
+      "get": {
+        "operationId": "AnalyticsController_getForecast",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Pronósticos de consumo y métrica MAPE por sede y medicamento",
+        "tags": [
+          "Analytics & BI (10 KPIs)"
+        ]
+      }
+    },
+    "/api/v1/analytics/reports/weekly-shrinkage.pdf": {
+      "get": {
+        "operationId": "AnalyticsController_getWeeklyPdf",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Generar PDF semanal de merma y KPI IoT para flujo n8n F6",
+        "tags": [
+          "Analytics & BI (10 KPIs)"
+        ]
+      }
+    },
+    "/api/v1/ai/ask": {
+      "post": {
+        "operationId": "AiController_ask",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskAiDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Consultar al Asistente Gerencial con IA (RBAC/sede aplicado en consulta SQL, citas verificables y defensa anti prompt-injection)",
+        "tags": [
+          "AI Assistant (RBAC Verificado)"
+        ]
+      }
+    },
+    "/api/v1/ai/logs": {
+      "get": {
+        "operationId": "AiController_listLogs",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Historial auditado de preguntas, herramientas ejecutadas y bloqueos de seguridad IA",
+        "tags": [
+          "AI Assistant (RBAC Verificado)"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "SIG Clínica Santa Lucía — API de Dominio",
+    "description": "Contrato oficial OpenAPI 3.1 (/api/v1) para Equipos 1, 2B y 3.",
+    "version": "1.0.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "DevTokenDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "enfermeria.norte@clinicasantalucia.ec"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "CreateBranchDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "sede-centro"
+          },
+          "name": {
+            "type": "string",
+            "example": "Clínica Santa Lucía — Sede Centro"
+          },
+          "address": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ]
+      },
+      "CreateCabinetDto": {
+        "type": "object",
+        "properties": {
+          "branchId": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "example": "gab-03"
+          },
+          "name": {
+            "type": "string",
+            "example": "Gabinete Emergencias"
+          },
+          "location": {
+            "type": "string"
+          },
+          "tempMinC": {
+            "type": "number",
+            "default": 2
+          },
+          "tempMaxC": {
+            "type": "number",
+            "default": 8
+          }
+        },
+        "required": [
+          "branchId",
+          "code",
+          "name"
+        ]
+      },
+      "UpdateCabinetStatusDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ONLINE",
+              "OFFLINE",
+              "LOCKED",
+              "MAINTENANCE"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "CreateUserDto": {
+        "type": "object",
+        "properties": {
+          "oidcSub": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "MEDICO",
+              "ENFERMERIA",
+              "FARMACIA",
+              "FACTURACION",
+              "GERENCIA",
+              "AUDITORIA",
+              "ADMIN_TI"
+            ]
+          },
+          "isGlobalScope": {
+            "type": "boolean",
+            "default": false
+          },
+          "branchIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "oidcSub",
+          "email",
+          "fullName",
+          "role",
+          "branchIds"
+        ]
+      },
+      "UpdateSettingDto": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "example": "60"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      },
+      "CreatePatientDto": {
+        "type": "object",
+        "properties": {
+          "branchId": {
+            "type": "string"
+          },
+          "documentNumber": {
+            "type": "string",
+            "example": "0705558899"
+          },
+          "fullName": {
+            "type": "string",
+            "example": "Paciente Ficticio C. Paredes"
+          },
+          "email": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "birthDate": {
+            "type": "string"
+          },
+          "segment": {
+            "type": "string",
+            "enum": [
+              "ESTANDAR",
+              "CRONICO",
+              "ALTO_RIESGO",
+              "VIP"
+            ],
+            "default": "ESTANDAR"
+          },
+          "allergies": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "branchId",
+          "documentNumber",
+          "fullName"
+        ]
+      },
+      "CreateOpportunityDto": {
+        "type": "object",
+        "properties": {
+          "branchId": {
+            "type": "string"
+          },
+          "patientId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "example": "Cirugía Ortopédica con Insumos de Alto Costo"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "PROSPECTO",
+              "EVALUACION",
+              "PROGRAMADO",
+              "EN_TRATAMIENTO",
+              "GANADO",
+              "PERDIDO"
+            ],
+            "default": "PROSPECTO"
+          },
+          "estimatedCostUsd": {
+            "type": "number",
+            "default": 0
+          },
+          "assignedDoctorId": {
+            "type": "string"
+          },
+          "expectedDate": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "branchId",
+          "patientId",
+          "title"
+        ]
+      },
+      "UpdateOpportunityStageDto": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string",
+            "enum": [
+              "PROSPECTO",
+              "EVALUACION",
+              "PROGRAMADO",
+              "EN_TRATAMIENTO",
+              "GANADO",
+              "PERDIDO"
+            ]
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "stage"
+        ]
+      },
+      "CreateEncounterDto": {
+        "type": "object",
+        "properties": {
+          "branchId": {
+            "type": "string"
+          },
+          "patientId": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "example": "EXP-NORTE-2026-099"
+          },
+          "procedureName": {
+            "type": "string",
+            "example": "Cirugía Cardiovascular"
+          },
+          "attendingDoctorId": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "branchId",
+          "patientId",
+          "code",
+          "procedureName"
+        ]
+      },
+      "CreatePatientAlertDto": {
+        "type": "object",
+        "properties": {
+          "branchId": {
+            "type": "string"
+          },
+          "patientId": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "INFO",
+              "WARNING",
+              "CRITICAL"
+            ],
+            "default": "WARNING"
+          },
+          "category": {
+            "type": "string",
+            "example": "ALERGIA_CRITICA"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "branchId",
+          "patientId",
+          "severity",
+          "category",
+          "message"
+        ]
+      },
+      "CreateProductDto": {
+        "type": "object",
+        "properties": {
+          "sku": {
+            "type": "string",
+            "example": "MED-MID-015"
+          },
+          "name": {
+            "type": "string",
+            "example": "Midazolam 15 mg/3 mL Ampolla"
+          },
+          "category": {
+            "type": "string",
+            "example": "ANESTESICO_CONTROLADO"
+          },
+          "unitOfMeasure": {
+            "type": "string",
+            "example": "AMPOLLA"
+          },
+          "isControlled": {
+            "type": "boolean",
+            "default": true
+          },
+          "requiresColdChain": {
+            "type": "boolean",
+            "default": false
+          },
+          "tempMinC": {
+            "type": "number"
+          },
+          "tempMaxC": {
+            "type": "number"
+          },
+          "unitCostUsd": {
+            "type": "number",
+            "example": 12.5
+          },
+          "unitPriceUsd": {
+            "type": "number",
+            "example": 25
+          },
+          "minStockThreshold": {
+            "type": "number",
+            "default": 10
+          },
+          "reorderQuantity": {
+            "type": "number",
+            "default": 30
+          }
+        },
+        "required": [
+          "sku",
+          "name",
+          "category",
+          "unitOfMeasure",
+          "unitCostUsd",
+          "unitPriceUsd"
+        ]
+      },
+      "CreateBatchDto": {
+        "type": "object",
+        "properties": {
+          "branchId": {
+            "type": "string"
+          },
+          "cabinetId": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "string"
+          },
+          "batchNumber": {
+            "type": "string",
+            "example": "LOT-2026-NEW-01"
+          },
+          "expiresAt": {
+            "type": "string",
+            "example": "2027-06-30T00:00:00Z"
+          },
+          "quantityInitial": {
+            "type": "number",
+            "example": 25
+          },
+          "unitCostUsd": {
+            "type": "number",
+            "example": 24
+          }
+        },
+        "required": [
+          "branchId",
+          "cabinetId",
+          "productId",
+          "batchNumber",
+          "expiresAt",
+          "quantityInitial",
+          "unitCostUsd"
+        ]
+      },
+      "CreateWastageDto": {
+        "type": "object",
+        "properties": {
+          "batchId": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number",
+            "example": 2
+          },
+          "cause": {
+            "type": "string",
+            "enum": [
+              "VENCIMIENTO",
+              "CADENA_FRIO",
+              "DANO_FISICO",
+              "FALTANTE",
+              "OTRO"
+            ]
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "batchId",
+          "quantity",
+          "cause"
+        ]
+      },
+      "CreateWithdrawalItemDto": {
+        "type": "object",
+        "properties": {
+          "batchId": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number",
+            "example": 1
+          }
+        },
+        "required": [
+          "batchId",
+          "quantity"
+        ]
+      },
+      "CreateWithdrawalDto": {
+        "type": "object",
+        "properties": {
+          "branchId": {
+            "type": "string"
+          },
+          "cabinetId": {
+            "type": "string"
+          },
+          "encounterId": {
+            "type": "string",
+            "description": "Omitir para disparar Regla R1 (retiro sin expediente)"
+          },
+          "specialistId": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "WEB",
+              "MOBILE",
+              "RFID",
+              "MANUAL_CONTINGENCY"
+            ],
+            "default": "WEB"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateWithdrawalItemDto"
+            }
+          }
+        },
+        "required": [
+          "branchId",
+          "cabinetId",
+          "items"
+        ]
+      },
+      "LinkEncounterDto": {
+        "type": "object",
+        "properties": {
+          "encounterId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "encounterId"
+        ]
+      },
+      "CloseWithdrawalItemUsageDto": {
+        "type": "object",
+        "properties": {
+          "withdrawalItemId": {
+            "type": "string"
+          },
+          "quantityUsed": {
+            "type": "number",
+            "example": 1,
+            "description": "Cantidad efectivamente utilizada; la diferencia regresa al inventario"
+          }
+        },
+        "required": [
+          "withdrawalItemId",
+          "quantityUsed"
+        ]
+      },
+      "CloseWithdrawalDto": {
+        "type": "object",
+        "properties": {
+          "usages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CloseWithdrawalItemUsageDto"
+            }
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      },
+      "RejectWithdrawalDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "example": "Retiro cancelado antes de uso clínico"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "BillWithdrawalDto": {
+        "type": "object",
+        "properties": {
+          "taxRate": {
+            "type": "number",
+            "default": 0,
+            "description": "Tasa de IVA (ej. 0 para medicamentos exentos)"
+          },
+          "simulateFailure": {
+            "type": "boolean",
+            "default": false,
+            "description": "Solo en development/test: simula fallo de facturación para demostrar compensación BillingFailed (§9.3)"
+          }
+        }
+      },
+      "CreateSupplierDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "PROV-MED-02"
+          },
+          "name": {
+            "type": "string",
+            "example": "Importadora Biomédica Andina S.A."
+          },
+          "taxId": {
+            "type": "string",
+            "example": "0998765432001"
+          },
+          "contactEmail": {
+            "type": "string",
+            "example": "ventas@biomedica.example.invalid"
+          },
+          "contactPhone": {
+            "type": "string"
+          },
+          "leadTimeDays": {
+            "type": "number",
+            "default": 5
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "taxId",
+          "contactEmail"
+        ]
+      },
+      "CreatePoItemDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string"
+          },
+          "quantityOrdered": {
+            "type": "number",
+            "example": 20
+          },
+          "unitCostUsd": {
+            "type": "number",
+            "example": 24
+          }
+        },
+        "required": [
+          "productId",
+          "quantityOrdered",
+          "unitCostUsd"
+        ]
+      },
+      "CreatePurchaseOrderDto": {
+        "type": "object",
+        "properties": {
+          "branchId": {
+            "type": "string"
+          },
+          "supplierId": {
+            "type": "string"
+          },
+          "expectedDelivery": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "replenishmentAlertId": {
+            "type": "string",
+            "description": "Opcional: ID de alerta de reposición asociada"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreatePoItemDto"
+            }
+          }
+        },
+        "required": [
+          "branchId",
+          "supplierId",
+          "items"
+        ]
+      },
+      "ReceivePoItemDto": {
+        "type": "object",
+        "properties": {
+          "purchaseOrderItemId": {
+            "type": "string"
+          },
+          "cabinetId": {
+            "type": "string"
+          },
+          "batchNumber": {
+            "type": "string",
+            "example": "LOT-REC-2026-01"
+          },
+          "expiresAt": {
+            "type": "string",
+            "example": "2027-09-30T00:00:00Z"
+          },
+          "quantityReceived": {
+            "type": "number",
+            "example": 20
+          }
+        },
+        "required": [
+          "purchaseOrderItemId",
+          "cabinetId",
+          "batchNumber",
+          "expiresAt",
+          "quantityReceived"
+        ]
+      },
+      "ReceivePurchaseOrderDto": {
+        "type": "object",
+        "properties": {
+          "arrivalTempC": {
+            "type": "number",
+            "example": 4.5,
+            "description": "Temperatura medida al ingreso (°C)"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceivePoItemDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "ApprovalDecisionDto": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "example": "Aprobado tras verificación de acta y trazabilidad"
+          }
+        }
+      },
+      "UploadDocumentDto": {
+        "type": "object",
+        "properties": {
+          "branchId": {
+            "type": "string"
+          },
+          "entityType": {
+            "type": "string",
+            "example": "WastageRecord"
+          },
+          "entityId": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string",
+            "example": "acta-merma-001.pdf"
+          },
+          "mimeType": {
+            "type": "string",
+            "enum": [
+              "application/pdf",
+              "image/png",
+              "image/jpeg",
+              "text/csv",
+              "application/json"
+            ],
+            "example": "application/pdf"
+          },
+          "contentBase64": {
+            "type": "string",
+            "description": "Contenido del archivo codificado en Base64 (máx 10 MB)"
+          }
+        },
+        "required": [
+          "branchId",
+          "entityType",
+          "entityId",
+          "fileName",
+          "mimeType",
+          "contentBase64"
+        ]
+      },
+      "CabinetLockCommandDto": {
+        "type": "object",
+        "properties": {
+          "cabinetId": {
+            "type": "string"
+          },
+          "accion": {
+            "type": "string",
+            "enum": [
+              "bloquear",
+              "desbloquear"
+            ]
+          },
+          "motivo": {
+            "type": "string",
+            "example": "Alerta térmica R3 o auditoría de custodia"
+          }
+        },
+        "required": [
+          "cabinetId",
+          "accion",
+          "motivo"
+        ]
+      },
+      "IngestTemperatureOutOfRangeDto": {
+        "type": "object",
+        "properties": {
+          "msgId": {
+            "type": "string",
+            "example": "msg-temp-001"
+          },
+          "deviceId": {
+            "type": "string",
+            "example": "csl-sede-norte-gab-01-sensor-01"
+          },
+          "valorC": {
+            "type": "number",
+            "example": 14.2
+          },
+          "humedadPct": {
+            "type": "number",
+            "example": 62.5
+          },
+          "ts": {
+            "type": "string",
+            "example": "2026-12-24T15:00:00Z"
+          }
+        },
+        "required": [
+          "msgId",
+          "deviceId",
+          "valorC",
+          "ts"
+        ]
+      },
+      "IngestDeviceOfflineDto": {
+        "type": "object",
+        "properties": {
+          "msgId": {
+            "type": "string",
+            "example": "msg-offline-001"
+          },
+          "deviceId": {
+            "type": "string",
+            "example": "csl-sede-norte-gab-01-sensor-01"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string",
+            "example": "2026-12-24T15:05:00Z"
+          }
+        },
+        "required": [
+          "msgId",
+          "deviceId",
+          "ts"
+        ]
+      },
+      "AskAiDto": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "example": "¿Cuál es el capital en riesgo y el cumplimiento térmico IoT en sede-norte?"
+          },
+          "branchId": {
+            "type": "string",
+            "description": "Opcional: ID de sede específica dentro de las sedes autorizadas"
+          }
+        },
+        "required": [
+          "question"
+        ]
+      }
+    }
+  }
+}
