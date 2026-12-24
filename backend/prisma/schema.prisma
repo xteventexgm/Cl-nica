@@ -1,0 +1,1133 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// ENUMS DEL DOMINIO SIG — CLÍNICA SANTA LUCÍA
+// ============================================================
+
+enum RoleCode {
+  MEDICO
+  ENFERMERIA
+  FARMACIA
+  FACTURACION
+  GERENCIA
+  AUDITORIA
+  ADMIN_TI
+}
+
+enum CabinetStatus {
+  ONLINE
+  OFFLINE
+  LOCKED
+  MAINTENANCE
+}
+
+enum PatientSegment {
+  ESTANDAR
+  CRONICO
+  ALTO_RIESGO
+  VIP
+}
+
+enum OpportunityStage {
+  PROSPECTO
+  EVALUACION
+  PROGRAMADO
+  EN_TRATAMIENTO
+  GANADO
+  PERDIDO
+}
+
+enum EncounterStatus {
+  ACTIVO
+  CERRADO
+  CANCELADO
+}
+
+enum AlertSeverity {
+  INFO
+  WARNING
+  CRITICAL
+}
+
+enum BatchStatus {
+  DISPONIBLE
+  CUARENTENA
+  VENCIDO
+  AGOTADO
+}
+
+enum MovementType {
+  ENTRADA
+  RETIRO
+  DEVOLUCION
+  MERMA
+  CUARENTENA
+  LIBERACION
+  AJUSTE
+}
+
+enum WastageCause {
+  VENCIMIENTO
+  CADENA_FRIO
+  DANO_FISICO
+  FALTANTE
+  OTRO
+}
+
+enum WastageStatus {
+  PENDIENTE_APROBACION
+  APROBADA
+  RECHAZADA
+}
+
+enum WithdrawalOrigin {
+  WEB
+  MOBILE
+  RFID
+  MANUAL_CONTINGENCY
+}
+
+enum WithdrawalStatus {
+  PENDIENTE_EXPEDIENTE
+  VINCULADO
+  CERRADO
+  FACTURADO
+  RECHAZADO
+  PENDIENTE_CONCILIACION
+}
+
+enum InvoiceStatus {
+  EMITIDA
+  ANULADA
+  FALLIDA
+}
+
+enum PurchaseOrderStatus {
+  BORRADOR
+  PENDIENTE_APROBACION
+  APROBADA
+  ENVIADA
+  RECIBIDA_PARCIAL
+  RECIBIDA
+  CANCELADA
+}
+
+enum ReplenishmentTrigger {
+  STOCK_MINIMO
+  CUARENTENA_IOT
+  VENCIMIENTO_PROXIMO
+  MANUAL
+}
+
+enum ReplenishmentStatus {
+  ABIERTA
+  ORDEN_GENERADA
+  RESUELTA
+  DESCARTADA
+}
+
+enum ApprovalType {
+  WITHDRAWAL_NO_ENCOUNTER
+  WASTAGE_APPROVAL
+  PURCHASE_ORDER_APPROVAL
+  QUARANTINE_RELEASE
+}
+
+enum ApprovalStatus {
+  PENDIENTE
+  ESCALADA
+  APROBADA
+  RECHAZADA
+}
+
+enum IotDeviceType {
+  RFID_READER
+  TEMP_HUMIDITY
+  DOOR_SENSOR
+  GATEWAY_ESP32
+}
+
+enum DeviceStatus {
+  ONLINE
+  OFFLINE
+  ERROR
+}
+
+enum CommandStatus {
+  PENDING
+  SENT
+  ACKED
+  FAILED
+}
+
+enum OutboxStatus {
+  PENDING
+  PROCESSING
+  PUBLISHED
+  FAILED_DLQ
+}
+
+// ============================================================
+// 1. IDENTIDAD, SEDES, GABINETES, ROLES Y CONFIGURACIÓN
+// ============================================================
+
+model Organization {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  name      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  branches Branch[]
+
+  @@map("organizations")
+}
+
+model Branch {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  code           String   @unique
+  name           String
+  address        String?
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization        Organization          @relation(fields: [organizationId], references: [id])
+  cabinets            Cabinet[]
+  userBranches        UserBranch[]
+  patients            Patient[]
+  careOpportunities   CareOpportunity[]
+  encounters          Encounter[]
+  patientAlerts       PatientAlert[]
+  inventoryBatches    InventoryBatch[]
+  inventoryMovements  InventoryMovement[]
+  wastageRecords      WastageRecord[]
+  rfidTags            RfidTag[]
+  withdrawals         Withdrawal[]
+  invoices            Invoice[]
+  compensations       BillingCompensation[]
+  purchaseOrders      PurchaseOrder[]
+  goodsReceipts       GoodsReceipt[]
+  replenishmentAlerts ReplenishmentAlert[]
+  approvalRequests    ApprovalRequest[]
+  documents           Document[]
+  iotDevices          IotDevice[]
+  iotTelemetry        IotTelemetry[]
+  iotAlerts           IotAlert[]
+  iotCommands         IotCommand[]
+  demandForecasts     DemandForecast[]
+
+  @@index([organizationId])
+  @@map("branches")
+}
+
+model Cabinet {
+  id         String        @id @default(cuid())
+  branchId   String        @map("branch_id")
+  code       String
+  name       String
+  location   String?
+  tempMinC   Decimal       @default(2.0) @map("temp_min_c") @db.Decimal(6, 2)
+  tempMaxC   Decimal       @default(8.0) @map("temp_max_c") @db.Decimal(6, 2)
+  status     CabinetStatus @default(ONLINE)
+  isLocked   Boolean       @default(false) @map("is_locked")
+  lastSeenAt DateTime?     @map("last_seen_at") @db.Timestamptz(6)
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  branch             Branch              @relation(fields: [branchId], references: [id])
+  inventoryBatches   InventoryBatch[]
+  inventoryMovements InventoryMovement[]
+  wastageRecords     WastageRecord[]
+  rfidTags           RfidTag[]
+  withdrawals        Withdrawal[]
+  iotDevices         IotDevice[]
+  iotTelemetry       IotTelemetry[]
+  iotAlerts          IotAlert[]
+  iotCommands        IotCommand[]
+
+  @@unique([branchId, code])
+  @@index([branchId, status])
+  @@map("cabinets")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  oidcSub       String   @unique @map("oidc_sub")
+  email         String   @unique
+  fullName      String   @map("full_name")
+  role          RoleCode
+  isGlobalScope Boolean  @default(false) @map("is_global_scope")
+  isActive      Boolean  @default(true) @map("is_active")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  branches              UserBranch[]
+  opportunitiesAssigned CareOpportunity[]     @relation("OpportunityDoctor")
+  encountersAttending   Encounter[]           @relation("EncounterDoctor")
+  inventoryMovements    InventoryMovement[]   @relation("MovementActor")
+  wastagesRequested     WastageRecord[]       @relation("WastageRequestedBy")
+  wastagesApproved      WastageRecord[]       @relation("WastageApprovedBy")
+  withdrawalsRequested  Withdrawal[]          @relation("WithdrawalRequestedBy")
+  withdrawalsSpecialist Withdrawal[]          @relation("WithdrawalSpecialist")
+  invoicesIssued        Invoice[]             @relation("InvoiceIssuedBy")
+  compensationsExecuted BillingCompensation[] @relation("CompensationExecutedBy")
+  purchaseOrdersCreated PurchaseOrder[]       @relation("PoCreatedBy")
+  purchaseOrdersApproved PurchaseOrder[]      @relation("PoApprovedBy")
+  goodsReceiptsReceived GoodsReceipt[]        @relation("ReceiptReceivedBy")
+  approvalsRequested    ApprovalRequest[]     @relation("ApprovalRequestedBy")
+  approvalsDecided      ApprovalRequest[]     @relation("ApprovalDecidedBy")
+  approvalHistories     ApprovalHistory[]     @relation("ApprovalHistoryActor")
+  documentsUploaded     Document[]            @relation("DocumentUploadedBy")
+  iotAlertsAcked        IotAlert[]            @relation("IotAlertAckedBy")
+  iotCommandsRequested  IotCommand[]          @relation("IotCommandRequestedBy")
+  aiQueryLogs           AiQueryLog[]
+  settingsUpdated       SystemSetting[]       @relation("SettingUpdatedBy")
+
+  @@index([role, isActive])
+  @@map("users")
+}
+
+model UserBranch {
+  userId   String @map("user_id")
+  branchId String @map("branch_id")
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@id([userId, branchId])
+  @@index([branchId])
+  @@map("user_branches")
+}
+
+model SystemSetting {
+  key         String   @id
+  value       String
+  valueType   String   @default("string") @map("value_type")
+  description String?
+  updatedById String?  @map("updated_by_id")
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  updatedBy User? @relation("SettingUpdatedBy", fields: [updatedById], references: [id])
+
+  @@map("system_settings")
+}
+
+// ============================================================
+// 2. CRM 360° (PACIENTES, OPORTUNIDADES, EXPEDIENTES, ALERTAS)
+// ============================================================
+
+model Patient {
+  id             String         @id @default(cuid())
+  branchId       String         @map("branch_id")
+  documentNumber String         @unique @map("document_number")
+  fullName       String         @map("full_name")
+  email          String?
+  phone          String?
+  birthDate      DateTime?      @map("birth_date") @db.Date
+  segment        PatientSegment @default(ESTANDAR)
+  allergies      String?
+  notes          String?
+  isActive       Boolean        @default(true) @map("is_active")
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  branch        Branch            @relation(fields: [branchId], references: [id])
+  opportunities CareOpportunity[]
+  encounters    Encounter[]
+  alerts        PatientAlert[]
+  invoices      Invoice[]
+
+  @@index([branchId, segment])
+  @@map("patients")
+}
+
+model CareOpportunity {
+  id               String           @id @default(cuid())
+  branchId         String           @map("branch_id")
+  patientId        String           @map("patient_id")
+  title            String
+  stage            OpportunityStage @default(PROSPECTO)
+  estimatedCostUsd Decimal          @default(0) @map("estimated_cost_usd") @db.Decimal(12, 2)
+  assignedDoctorId String?          @map("assigned_doctor_id")
+  expectedDate     DateTime?        @map("expected_date") @db.Timestamptz(6)
+  notes            String?
+  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  branch         Branch  @relation(fields: [branchId], references: [id])
+  patient        Patient @relation(fields: [patientId], references: [id])
+  assignedDoctor User?   @relation("OpportunityDoctor", fields: [assignedDoctorId], references: [id])
+
+  @@index([branchId, stage])
+  @@index([patientId])
+  @@map("care_opportunities")
+}
+
+model Encounter {
+  id                String          @id @default(cuid())
+  branchId          String          @map("branch_id")
+  patientId         String          @map("patient_id")
+  code              String          @unique
+  attendingDoctorId String          @map("attending_doctor_id")
+  procedureName     String          @map("procedure_name")
+  status            EncounterStatus @default(ACTIVO)
+  admittedAt        DateTime        @default(now()) @map("admitted_at") @db.Timestamptz(6)
+  closedAt          DateTime?       @map("closed_at") @db.Timestamptz(6)
+  notes             String?
+  createdAt         DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  branch          Branch       @relation(fields: [branchId], references: [id])
+  patient         Patient      @relation(fields: [patientId], references: [id])
+  attendingDoctor User         @relation("EncounterDoctor", fields: [attendingDoctorId], references: [id])
+  withdrawals     Withdrawal[]
+  invoices        Invoice[]
+
+  @@index([branchId, status, patientId])
+  @@index([attendingDoctorId])
+  @@map("encounters")
+}
+
+model PatientAlert {
+  id         String        @id @default(cuid())
+  branchId   String        @map("branch_id")
+  patientId  String        @map("patient_id")
+  severity   AlertSeverity @default(WARNING)
+  category   String
+  message    String
+  isResolved Boolean       @default(false) @map("is_resolved")
+  resolvedAt DateTime?     @map("resolved_at") @db.Timestamptz(6)
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  branch  Branch  @relation(fields: [branchId], references: [id])
+  patient Patient @relation(fields: [patientId], references: [id])
+
+  @@index([branchId, isResolved, severity])
+  @@index([patientId])
+  @@map("patient_alerts")
+}
+
+// ============================================================
+// 3. ERP (PRODUCTOS, LOTES FEFO, MOVIMIENTOS Y MERMA)
+// ============================================================
+
+model Product {
+  id                String   @id @default(cuid())
+  sku               String   @unique
+  name              String
+  category          String
+  unitOfMeasure     String   @map("unit_of_measure")
+  isControlled      Boolean  @default(true) @map("is_controlled")
+  requiresColdChain Boolean  @default(false) @map("requires_cold_chain")
+  tempMinC          Decimal? @map("temp_min_c") @db.Decimal(6, 2)
+  tempMaxC          Decimal? @map("temp_max_c") @db.Decimal(6, 2)
+  unitCostUsd       Decimal  @map("unit_cost_usd") @db.Decimal(12, 2)
+  unitPriceUsd      Decimal  @map("unit_price_usd") @db.Decimal(12, 2)
+  minStockThreshold Int      @default(10) @map("min_stock_threshold")
+  reorderQuantity   Int      @default(30) @map("reorder_quantity")
+  isActive          Boolean  @default(true) @map("is_active")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  batches             InventoryBatch[]
+  movements           InventoryMovement[]
+  wastages            WastageRecord[]
+  withdrawalItems     WithdrawalItem[]
+  invoiceItems        InvoiceItem[]
+  purchaseOrderItems  PurchaseOrderItem[]
+  goodsReceiptItems   GoodsReceiptItem[]
+  replenishmentAlerts ReplenishmentAlert[]
+  demandForecasts     DemandForecast[]
+
+  @@index([category, isActive])
+  @@map("products")
+}
+
+model InventoryBatch {
+  id                String      @id @default(cuid())
+  branchId          String      @map("branch_id")
+  cabinetId         String      @map("cabinet_id")
+  productId         String      @map("product_id")
+  batchNumber       String      @map("batch_number")
+  expiresAt         DateTime    @map("expires_at") @db.Timestamptz(6)
+  quantityInitial   Int         @map("quantity_initial")
+  quantityAvailable Int         @map("quantity_available")
+  quantityReserved  Int         @default(0) @map("quantity_reserved")
+  unitCostUsd       Decimal     @map("unit_cost_usd") @db.Decimal(12, 2)
+  status            BatchStatus @default(DISPONIBLE)
+  quarantineReason  String?     @map("quarantine_reason")
+  receivedAt        DateTime    @default(now()) @map("received_at") @db.Timestamptz(6)
+  createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  branch              Branch              @relation(fields: [branchId], references: [id])
+  cabinet             Cabinet             @relation(fields: [cabinetId], references: [id])
+  product             Product             @relation(fields: [productId], references: [id])
+  movements           InventoryMovement[]
+  wastages            WastageRecord[]
+  rfidTags            RfidTag[]
+  withdrawalItems     WithdrawalItem[]    @relation("WithdrawalItemBatch")
+  suggestedForItems   WithdrawalItem[]    @relation("WithdrawalItemSuggestedBatch")
+  invoiceItems        InvoiceItem[]
+  goodsReceiptItems   GoodsReceiptItem[]
+
+  @@unique([branchId, productId, batchNumber])
+  @@index([productId, branchId, status, expiresAt(sort: Asc)], map: "idx_batches_fefo")
+  @@index([cabinetId, status])
+  @@map("inventory_batches")
+}
+
+model InventoryMovement {
+  id            String       @id @default(cuid())
+  branchId      String       @map("branch_id")
+  cabinetId     String?      @map("cabinet_id")
+  batchId       String       @map("batch_id")
+  productId     String       @map("product_id")
+  type          MovementType
+  quantityDelta Int          @map("quantity_delta")
+  balanceAfter  Int          @map("balance_after")
+  unitCostUsd   Decimal      @map("unit_cost_usd") @db.Decimal(12, 2)
+  referenceType String?      @map("reference_type")
+  referenceId   String?      @map("reference_id")
+  actorId       String?      @map("actor_id")
+  notes         String?
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  branch  Branch         @relation(fields: [branchId], references: [id])
+  cabinet Cabinet?       @relation(fields: [cabinetId], references: [id])
+  batch   InventoryBatch @relation(fields: [batchId], references: [id])
+  product Product        @relation(fields: [productId], references: [id])
+  actor   User?          @relation("MovementActor", fields: [actorId], references: [id])
+
+  @@index([branchId, createdAt(sort: Desc)])
+  @@index([batchId, createdAt(sort: Desc)])
+  @@index([productId, type])
+  @@map("inventory_movements")
+}
+
+model WastageRecord {
+  id                String        @id @default(cuid())
+  branchId          String        @map("branch_id")
+  cabinetId         String        @map("cabinet_id")
+  batchId           String        @map("batch_id")
+  productId         String        @map("product_id")
+  quantity          Int
+  unitCostUsd       Decimal       @map("unit_cost_usd") @db.Decimal(12, 2)
+  totalCostUsd      Decimal       @map("total_cost_usd") @db.Decimal(12, 2)
+  cause             WastageCause
+  status            WastageStatus @default(PENDIENTE_APROBACION)
+  requestedById     String        @map("requested_by_id")
+  approvedById      String?       @map("approved_by_id")
+  approvalRequestId String?       @unique @map("approval_request_id")
+  notes             String?
+  createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  branch      Branch         @relation(fields: [branchId], references: [id])
+  cabinet     Cabinet        @relation(fields: [cabinetId], references: [id])
+  batch       InventoryBatch @relation(fields: [batchId], references: [id])
+  product     Product        @relation(fields: [productId], references: [id])
+  requestedBy User           @relation("WastageRequestedBy", fields: [requestedById], references: [id])
+  approvedBy  User?          @relation("WastageApprovedBy", fields: [approvedById], references: [id])
+
+  @@index([branchId, status, cause])
+  @@index([batchId])
+  @@map("wastage_records")
+}
+
+// ============================================================
+// 4. RETIROS CONTROLADOS, RFID E IDEMPOTENCIA
+// ============================================================
+
+model RfidTag {
+  id        String   @id @default(cuid())
+  tagId     String   @unique @map("tag_id")
+  branchId  String   @map("branch_id")
+  cabinetId String   @map("cabinet_id")
+  batchId   String   @map("batch_id")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  branch  Branch         @relation(fields: [branchId], references: [id])
+  cabinet Cabinet        @relation(fields: [cabinetId], references: [id])
+  batch   InventoryBatch @relation(fields: [batchId], references: [id])
+
+  @@index([cabinetId, isActive])
+  @@index([batchId])
+  @@map("rfid_tags")
+}
+
+model Withdrawal {
+  id             String           @id @default(cuid())
+  code           String           @unique
+  branchId       String           @map("branch_id")
+  cabinetId      String           @map("cabinet_id")
+  encounterId    String?          @map("encounter_id")
+  requestedById  String           @map("requested_by_id")
+  specialistId   String?          @map("specialist_id")
+  origin         WithdrawalOrigin @default(WEB)
+  status         WithdrawalStatus @default(PENDIENTE_EXPEDIENTE)
+  fefoCompliant  Boolean          @default(true) @map("fefo_compliant")
+  idempotencyKey String?          @map("idempotency_key")
+  notes          String?
+  closedAt       DateTime?        @map("closed_at") @db.Timestamptz(6)
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  branch        Branch                @relation(fields: [branchId], references: [id])
+  cabinet       Cabinet               @relation(fields: [cabinetId], references: [id])
+  encounter     Encounter?            @relation(fields: [encounterId], references: [id])
+  requestedBy   User                  @relation("WithdrawalRequestedBy", fields: [requestedById], references: [id])
+  specialist    User?                 @relation("WithdrawalSpecialist", fields: [specialistId], references: [id])
+  items         WithdrawalItem[]
+  invoices      Invoice[]
+  compensations BillingCompensation[]
+
+  @@index([branchId, status, createdAt(sort: Desc)])
+  @@index([encounterId])
+  @@index([specialistId])
+  @@map("withdrawals")
+}
+
+model WithdrawalItem {
+  id                String   @id @default(cuid())
+  withdrawalId      String   @map("withdrawal_id")
+  batchId           String   @map("batch_id")
+  productId         String   @map("product_id")
+  quantityRequested Int      @map("quantity_requested")
+  quantityUsed      Int      @default(0) @map("quantity_used")
+  quantityReturned  Int      @default(0) @map("quantity_returned")
+  unitCostUsd       Decimal  @map("unit_cost_usd") @db.Decimal(12, 2)
+  unitPriceUsd      Decimal  @map("unit_price_usd") @db.Decimal(12, 2)
+  suggestedBatchId  String?  @map("suggested_batch_id")
+  fefoCompliant     Boolean  @default(true) @map("fefo_compliant")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  withdrawal     Withdrawal      @relation(fields: [withdrawalId], references: [id], onDelete: Cascade)
+  batch          InventoryBatch  @relation("WithdrawalItemBatch", fields: [batchId], references: [id])
+  suggestedBatch InventoryBatch? @relation("WithdrawalItemSuggestedBatch", fields: [suggestedBatchId], references: [id])
+  product        Product         @relation(fields: [productId], references: [id])
+  invoiceItems   InvoiceItem[]
+
+  @@index([withdrawalId])
+  @@index([batchId])
+  @@index([productId])
+  @@map("withdrawal_items")
+}
+
+model IdempotencyKey {
+  id           String   @id @default(cuid())
+  key          String
+  endpoint     String
+  actorId      String   @map("actor_id")
+  requestHash  String   @map("request_hash")
+  statusCode   Int      @map("status_code")
+  responseBody Json     @map("response_body")
+  expiresAt    DateTime @map("expires_at") @db.Timestamptz(6)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@unique([key, endpoint, actorId])
+  @@index([expiresAt])
+  @@map("idempotency_keys")
+}
+
+// ============================================================
+// 5. FACTURACIÓN SIMULADA Y COMPENSACIÓN
+// ============================================================
+
+model Invoice {
+  id            String        @id @default(cuid())
+  invoiceNumber String        @unique @map("invoice_number")
+  branchId      String        @map("branch_id")
+  withdrawalId  String        @map("withdrawal_id")
+  patientId     String?       @map("patient_id")
+  encounterId   String?       @map("encounter_id")
+  issuedById    String        @map("issued_by_id")
+  subtotalUsd   Decimal       @map("subtotal_usd") @db.Decimal(12, 2)
+  taxUsd        Decimal       @default(0) @map("tax_usd") @db.Decimal(12, 2)
+  totalUsd      Decimal       @map("total_usd") @db.Decimal(12, 2)
+  status        InvoiceStatus @default(EMITIDA)
+  issuedAt      DateTime      @default(now()) @map("issued_at") @db.Timestamptz(6)
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  branch        Branch                @relation(fields: [branchId], references: [id])
+  withdrawal    Withdrawal            @relation(fields: [withdrawalId], references: [id])
+  patient       Patient?              @relation(fields: [patientId], references: [id])
+  encounter     Encounter?            @relation(fields: [encounterId], references: [id])
+  issuedBy      User                  @relation("InvoiceIssuedBy", fields: [issuedById], references: [id])
+  items         InvoiceItem[]
+  compensations BillingCompensation[]
+
+  @@index([branchId, status, issuedAt(sort: Desc)])
+  @@index([withdrawalId])
+  @@map("invoices")
+}
+
+model InvoiceItem {
+  id               String  @id @default(cuid())
+  invoiceId        String  @map("invoice_id")
+  withdrawalItemId String? @map("withdrawal_item_id")
+  productId        String  @map("product_id")
+  batchId          String  @map("batch_id")
+  description      String
+  quantity         Int
+  unitPriceUsd     Decimal @map("unit_price_usd") @db.Decimal(12, 2)
+  lineTotalUsd     Decimal @map("line_total_usd") @db.Decimal(12, 2)
+
+  invoice        Invoice         @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  withdrawalItem WithdrawalItem? @relation(fields: [withdrawalItemId], references: [id])
+  product        Product         @relation(fields: [productId], references: [id])
+  batch          InventoryBatch  @relation(fields: [batchId], references: [id])
+
+  @@index([invoiceId])
+  @@map("invoice_items")
+}
+
+model BillingCompensation {
+  id                String           @id @default(cuid())
+  branchId          String           @map("branch_id")
+  withdrawalId      String           @map("withdrawal_id")
+  invoiceId         String?          @map("invoice_id")
+  reason            String
+  previousStatus    WithdrawalStatus @map("previous_status")
+  compensatedStatus WithdrawalStatus @map("compensated_status")
+  executedById      String?          @map("executed_by_id")
+  traceId           String?          @map("trace_id")
+  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  branch     Branch     @relation(fields: [branchId], references: [id])
+  withdrawal Withdrawal @relation(fields: [withdrawalId], references: [id])
+  invoice    Invoice?   @relation(fields: [invoiceId], references: [id])
+  executedBy User?      @relation("CompensationExecutedBy", fields: [executedById], references: [id])
+
+  @@index([branchId, createdAt(sort: Desc)])
+  @@index([withdrawalId])
+  @@map("billing_compensations")
+}
+
+// ============================================================
+// 6. SCM (PROVEEDORES, ÓRDENES DE COMPRA, RECEPCIÓN, REPOSICIÓN)
+// ============================================================
+
+model Supplier {
+  id           String   @id @default(cuid())
+  code         String   @unique
+  name         String
+  taxId        String   @unique @map("tax_id")
+  contactEmail String   @map("contact_email")
+  contactPhone String?  @map("contact_phone")
+  leadTimeDays Int      @default(5) @map("lead_time_days")
+  rating       Decimal  @default(5.0) @db.Decimal(3, 2)
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  purchaseOrders PurchaseOrder[]
+
+  @@map("suppliers")
+}
+
+model PurchaseOrder {
+  id               String              @id @default(cuid())
+  poNumber         String              @unique @map("po_number")
+  branchId         String              @map("branch_id")
+  supplierId       String              @map("supplier_id")
+  status           PurchaseOrderStatus @default(BORRADOR)
+  totalAmountUsd   Decimal             @default(0) @map("total_amount_usd") @db.Decimal(12, 2)
+  expectedDelivery DateTime?           @map("expected_delivery") @db.Timestamptz(6)
+  deliveredAt      DateTime?           @map("delivered_at") @db.Timestamptz(6)
+  createdById      String              @map("created_by_id")
+  approvedById     String?             @map("approved_by_id")
+  notes            String?
+  createdAt        DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  branch              Branch               @relation(fields: [branchId], references: [id])
+  supplier            Supplier             @relation(fields: [supplierId], references: [id])
+  createdBy           User                 @relation("PoCreatedBy", fields: [createdById], references: [id])
+  approvedBy          User?                @relation("PoApprovedBy", fields: [approvedById], references: [id])
+  items               PurchaseOrderItem[]
+  receipts            GoodsReceipt[]
+  replenishmentAlerts ReplenishmentAlert[]
+
+  @@index([branchId, status])
+  @@index([supplierId])
+  @@map("purchase_orders")
+}
+
+model PurchaseOrderItem {
+  id               String  @id @default(cuid())
+  purchaseOrderId  String  @map("purchase_order_id")
+  productId        String  @map("product_id")
+  quantityOrdered  Int     @map("quantity_ordered")
+  quantityReceived Int     @default(0) @map("quantity_received")
+  unitCostUsd      Decimal @map("unit_cost_usd") @db.Decimal(12, 2)
+  lineTotalUsd     Decimal @map("line_total_usd") @db.Decimal(12, 2)
+
+  purchaseOrder PurchaseOrder      @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  product       Product            @relation(fields: [productId], references: [id])
+  receiptItems  GoodsReceiptItem[]
+
+  @@index([purchaseOrderId])
+  @@index([productId])
+  @@map("purchase_order_items")
+}
+
+model GoodsReceipt {
+  id              String   @id @default(cuid())
+  receiptNumber   String   @unique @map("receipt_number")
+  branchId        String   @map("branch_id")
+  purchaseOrderId String   @map("purchase_order_id")
+  receivedById    String   @map("received_by_id")
+  arrivalTempC    Decimal? @map("arrival_temp_c") @db.Decimal(6, 2)
+  tempCompliant   Boolean  @default(true) @map("temp_compliant")
+  notes           String?
+  receivedAt      DateTime @default(now()) @map("received_at") @db.Timestamptz(6)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  branch        Branch             @relation(fields: [branchId], references: [id])
+  purchaseOrder PurchaseOrder      @relation(fields: [purchaseOrderId], references: [id])
+  receivedBy    User               @relation("ReceiptReceivedBy", fields: [receivedById], references: [id])
+  items         GoodsReceiptItem[]
+
+  @@index([branchId, receivedAt(sort: Desc)])
+  @@index([purchaseOrderId])
+  @@map("goods_receipts")
+}
+
+model GoodsReceiptItem {
+  id                  String   @id @default(cuid())
+  goodsReceiptId      String   @map("goods_receipt_id")
+  purchaseOrderItemId String   @map("purchase_order_item_id")
+  productId           String   @map("product_id")
+  batchId             String   @map("batch_id")
+  batchNumber         String   @map("batch_number")
+  expiresAt           DateTime @map("expires_at") @db.Timestamptz(6)
+  quantityReceived    Int      @map("quantity_received")
+  unitCostUsd         Decimal  @map("unit_cost_usd") @db.Decimal(12, 2)
+
+  goodsReceipt      GoodsReceipt      @relation(fields: [goodsReceiptId], references: [id], onDelete: Cascade)
+  purchaseOrderItem PurchaseOrderItem @relation(fields: [purchaseOrderItemId], references: [id])
+  product           Product           @relation(fields: [productId], references: [id])
+  batch             InventoryBatch    @relation(fields: [batchId], references: [id])
+
+  @@index([goodsReceiptId])
+  @@index([batchId])
+  @@map("goods_receipt_items")
+}
+
+model ReplenishmentAlert {
+  id               String               @id @default(cuid())
+  branchId         String               @map("branch_id")
+  productId        String               @map("product_id")
+  triggerSource    ReplenishmentTrigger @map("trigger_source")
+  currentAvailable Int                  @map("current_available")
+  minThreshold     Int                  @map("min_threshold")
+  suggestedQty     Int                  @map("suggested_qty")
+  status           ReplenishmentStatus  @default(ABIERTA)
+  purchaseOrderId  String?              @map("purchase_order_id")
+  referenceEventId String?              @map("reference_event_id")
+  createdAt        DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  branch        Branch         @relation(fields: [branchId], references: [id])
+  product       Product        @relation(fields: [productId], references: [id])
+  purchaseOrder PurchaseOrder? @relation(fields: [purchaseOrderId], references: [id])
+
+  @@index([branchId, status])
+  @@index([productId, status])
+  @@map("replenishment_alerts")
+}
+
+// ============================================================
+// 7. WORKFLOW DE APROBACIONES (CON SEGREGACIÓN DE FUNCIONES)
+// ============================================================
+
+model ApprovalRequest {
+  id            String         @id @default(cuid())
+  branchId      String         @map("branch_id")
+  type          ApprovalType
+  resourceType  String         @map("resource_type")
+  resourceId    String         @map("resource_id")
+  requestedById String         @map("requested_by_id")
+  assignedRole  RoleCode       @map("assigned_role")
+  status        ApprovalStatus @default(PENDIENTE)
+  reason        String
+  amountUsd     Decimal?       @map("amount_usd") @db.Decimal(12, 2)
+  escalateAt    DateTime       @map("escalate_at") @db.Timestamptz(6)
+  escalatedAt   DateTime?      @map("escalated_at") @db.Timestamptz(6)
+  decidedById   String?        @map("decided_by_id")
+  decisionNotes String?        @map("decision_notes")
+  decidedAt     DateTime?      @map("decided_at") @db.Timestamptz(6)
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  branch      Branch            @relation(fields: [branchId], references: [id])
+  requestedBy User              @relation("ApprovalRequestedBy", fields: [requestedById], references: [id])
+  decidedBy   User?             @relation("ApprovalDecidedBy", fields: [decidedById], references: [id])
+  history     ApprovalHistory[]
+
+  @@index([branchId, status, escalateAt])
+  @@index([resourceType, resourceId])
+  @@map("approval_requests")
+}
+
+model ApprovalHistory {
+  id                String   @id @default(cuid())
+  approvalRequestId String   @map("approval_request_id")
+  action            String
+  actorId           String?  @map("actor_id")
+  notes             String?
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  approvalRequest ApprovalRequest @relation(fields: [approvalRequestId], references: [id], onDelete: Cascade)
+  actor           User?           @relation("ApprovalHistoryActor", fields: [actorId], references: [id])
+
+  @@index([approvalRequestId, createdAt])
+  @@map("approval_histories")
+}
+
+// ============================================================
+// 8. GESTIÓN DOCUMENTAL (MINIO S3) Y AUDITORÍA INMUTABLE
+// ============================================================
+
+model Document {
+  id           String   @id @default(cuid())
+  branchId     String   @map("branch_id")
+  entityType   String   @map("entity_type")
+  entityId     String   @map("entity_id")
+  bucket       String
+  objectKey    String   @map("object_key")
+  fileName     String   @map("file_name")
+  mimeType     String   @map("mime_type")
+  sizeBytes    Int      @map("size_bytes")
+  sha256       String
+  uploadedById String   @map("uploaded_by_id")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  branch     Branch @relation(fields: [branchId], references: [id])
+  uploadedBy User   @relation("DocumentUploadedBy", fields: [uploadedById], references: [id])
+
+  @@unique([bucket, objectKey])
+  @@index([entityType, entityId])
+  @@index([branchId, createdAt(sort: Desc)])
+  @@map("documents")
+}
+
+model AuditLog {
+  id            String   @id @default(cuid())
+  traceId       String?  @map("trace_id")
+  correlationId String?  @map("correlation_id")
+  actorId       String?  @map("actor_id")
+  actorRole     String?  @map("actor_role")
+  branchId      String?  @map("branch_id")
+  action        String
+  httpMethod    String?  @map("http_method")
+  path          String?
+  resourceType  String   @map("resource_type")
+  resourceId    String?  @map("resource_id")
+  statusCode    Int?     @map("status_code")
+  beforeState   Json?    @map("before_state")
+  afterState    Json?    @map("after_state")
+  ipAddress     String?  @map("ip_address")
+  userAgent     String?  @map("user_agent")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([branchId, createdAt(sort: Desc)])
+  @@index([resourceType, resourceId])
+  @@index([actorId, createdAt(sort: Desc)])
+  @@index([traceId])
+  @@map("audit_logs")
+}
+
+// ============================================================
+// 9. SUBSISTEMA IoT (ACORDADO CON EQUIPO 1)
+// ============================================================
+
+model IotDevice {
+  id              String        @id @default(cuid())
+  deviceId        String        @unique @map("device_id")
+  branchId        String        @map("branch_id")
+  cabinetId       String        @map("cabinet_id")
+  deviceType      IotDeviceType @map("device_type")
+  firmwareVersion String        @default("1.0.0") @map("firmware_version")
+  status          DeviceStatus  @default(ONLINE)
+  uptimeSeconds   Int           @default(0) @map("uptime_seconds")
+  lastSeenAt      DateTime?     @map("last_seen_at") @db.Timestamptz(6)
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  branch    Branch         @relation(fields: [branchId], references: [id])
+  cabinet   Cabinet        @relation(fields: [cabinetId], references: [id])
+  telemetry IotTelemetry[]
+  alerts    IotAlert[]
+  commands  IotCommand[]
+
+  @@index([branchId, status])
+  @@index([cabinetId])
+  @@map("iot_devices")
+}
+
+model IotTelemetry {
+  id               String   @id @default(cuid())
+  deviceId         String   @map("device_id")
+  branchId         String   @map("branch_id")
+  cabinetId        String   @map("cabinet_id")
+  msgId            String   @map("msg_id")
+  metricType       String   @map("metric_type")
+  valueNumeric     Decimal? @map("value_numeric") @db.Decimal(10, 3)
+  secondaryNumeric Decimal? @map("secondary_numeric") @db.Decimal(10, 3)
+  payload          Json
+  ts               DateTime @db.Timestamptz(6)
+  receivedAt       DateTime @default(now()) @map("received_at") @db.Timestamptz(6)
+  isLate           Boolean  @default(false) @map("is_late")
+
+  device  IotDevice @relation(fields: [deviceId], references: [deviceId])
+  branch  Branch    @relation(fields: [branchId], references: [id])
+  cabinet Cabinet   @relation(fields: [cabinetId], references: [id])
+
+  @@unique([deviceId, msgId])
+  @@index([deviceId, ts(sort: Desc)], map: "idx_iot_telemetry_device_ts")
+  @@index([cabinetId, metricType, ts(sort: Desc)])
+  @@map("iot_telemetry")
+}
+
+model IotAlert {
+  id               String        @id @default(cuid())
+  branchId         String        @map("branch_id")
+  cabinetId        String        @map("cabinet_id")
+  deviceId         String?       @map("device_id")
+  ruleCode         String        @map("rule_code")
+  eventType        String        @map("event_type")
+  severity         AlertSeverity @default(CRITICAL)
+  message          String
+  payload          Json?
+  acknowledged     Boolean       @default(false)
+  acknowledgedById String?       @map("acknowledged_by_id")
+  acknowledgedAt   DateTime?     @map("acknowledged_at") @db.Timestamptz(6)
+  latencyMs        Int?          @map("latency_ms")
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  branch         Branch     @relation(fields: [branchId], references: [id])
+  cabinet        Cabinet    @relation(fields: [cabinetId], references: [id])
+  device         IotDevice? @relation(fields: [deviceId], references: [deviceId])
+  acknowledgedBy User?      @relation("IotAlertAckedBy", fields: [acknowledgedById], references: [id])
+
+  @@index([branchId, createdAt(sort: Desc)])
+  @@index([ruleCode, acknowledged])
+  @@map("iot_alerts")
+}
+
+model IotCommand {
+  id            String        @id @default(cuid())
+  cmdId         String        @unique @map("cmd_id")
+  branchId      String        @map("branch_id")
+  cabinetId     String        @map("cabinet_id")
+  deviceId      String?       @map("device_id")
+  action        String
+  reason        String
+  status        CommandStatus @default(PENDING)
+  requestedById String        @map("requested_by_id")
+  sentAt        DateTime?     @map("sent_at") @db.Timestamptz(6)
+  ackedAt       DateTime?     @map("acked_at") @db.Timestamptz(6)
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  branch      Branch     @relation(fields: [branchId], references: [id])
+  cabinet     Cabinet    @relation(fields: [cabinetId], references: [id])
+  device      IotDevice? @relation(fields: [deviceId], references: [deviceId])
+  requestedBy User       @relation("IotCommandRequestedBy", fields: [requestedById], references: [id])
+
+  @@index([cabinetId, createdAt(sort: Desc)])
+  @@map("iot_commands")
+}
+
+// ============================================================
+// 10. OUTBOX RABBITMQ, CONSUMIDORES IDEMPOTENTES, IA Y PRONÓSTICO
+// ============================================================
+
+model OutboxEvent {
+  id            String       @id @default(cuid())
+  aggregateType String       @map("aggregate_type")
+  aggregateId   String       @map("aggregate_id")
+  eventType     String       @map("event_type")
+  routingKey    String       @map("routing_key")
+  payload       Json
+  traceId       String?      @map("trace_id")
+  status        OutboxStatus @default(PENDING)
+  attempts      Int          @default(0)
+  maxAttempts   Int          @default(5) @map("max_attempts")
+  nextAttemptAt DateTime     @default(now()) @map("next_attempt_at") @db.Timestamptz(6)
+  lastError     String?      @map("last_error")
+  publishedAt   DateTime?    @map("published_at") @db.Timestamptz(6)
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([status, nextAttemptAt])
+  @@index([eventType, createdAt(sort: Desc)])
+  @@map("outbox_events")
+}
+
+model ProcessedEvent {
+  id           String   @id @default(cuid())
+  eventId      String   @map("event_id")
+  consumerName String   @map("consumer_name")
+  processedAt  DateTime @default(now()) @map("processed_at") @db.Timestamptz(6)
+
+  @@unique([eventId, consumerName])
+  @@map("processed_events")
+}
+
+model AiQueryLog {
+  id                     String   @id @default(cuid())
+  userId                 String   @map("user_id")
+  userRole               RoleCode @map("user_role")
+  branchId               String?  @map("branch_id")
+  question               String
+  authorizedTools        String[] @map("authorized_tools")
+  verifiedData           Json?    @map("verified_data")
+  responseText           String   @map("response_text")
+  provider               String
+  model                  String
+  promptInjectionBlocked Boolean  @default(false) @map("prompt_injection_blocked")
+  tokensUsed             Int      @default(0) @map("tokens_used")
+  estimatedCostUsd       Decimal  @default(0) @map("estimated_cost_usd") @db.Decimal(10, 6)
+  latencyMs              Int      @default(0) @map("latency_ms")
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([userRole, promptInjectionBlocked])
+  @@map("ai_query_logs")
+}
+
+model DemandForecast {
+  id                String   @id @default(cuid())
+  branchId          String   @map("branch_id")
+  productId         String   @map("product_id")
+  periodStart       DateTime @map("period_start") @db.Date
+  periodEnd         DateTime @map("period_end") @db.Date
+  predictedQuantity Decimal  @map("predicted_quantity") @db.Decimal(10, 2)
+  actualQuantity    Decimal? @map("actual_quantity") @db.Decimal(10, 2)
+  baselineMovingAvg Decimal? @map("baseline_moving_avg") @db.Decimal(10, 2)
+  mapePct           Decimal? @map("mape_pct") @db.Decimal(6, 2)
+  modelVersion      String   @default("holt-winters-v1") @map("model_version")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  branch  Branch  @relation(fields: [branchId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+
+  @@unique([branchId, productId, periodStart, modelVersion])
+  @@index([branchId, periodStart])
+  @@map("demand_forecasts")
+}
