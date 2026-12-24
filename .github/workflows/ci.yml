@@ -1,0 +1,82 @@
+name: SIG Backend CI & Security
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  secret-scan:
+    name: Secret Scan (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  backend-ci:
+    name: Backend Lint, Typecheck, Tests & Build
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: sig_admin
+          POSTGRES_PASSWORD: sig_ci_password
+          POSTGRES_DB: sig_clinica_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U sig_admin -d sig_clinica_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      NODE_ENV: test
+      AUTH_MODE: hybrid
+      OTEL_ENABLED: "false"
+      DATABASE_URL: postgresql://sig_admin:sig_ci_password@localhost:5432/sig_clinica_test?schema=public
+      REDIS_HOST: localhost
+      REDIS_PORT: 6379
+      DEV_JWT_SECRET: ${{ format('ci-ephemeral-test-signing-key-{0}-{1}', github.run_id, github.run_attempt) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Dependency security audit
+        run: npm audit --audit-level=high
+        continue-on-error: false
+      - name: Prisma generate & push schema + views + seed
+        run: |
+          npx prisma generate
+          npx prisma db push --force-reset
+          psql "$DATABASE_URL" -f prisma/sql/constraints_and_views.sql
+          npm run prisma:seed
+      - name: Lint & Typecheck
+        run: |
+          npm run lint
+          npm run typecheck
+      - name: Unit tests with coverage (>= 80% on critical rules)
+        run: npm run test:cov -- test/unit
+      - name: Integration & Negative Authorization (403) tests
+        run: |
+          npm run test:integration
+          npm run test:security
+      - name: Build production bundle
+        run: npm run build
