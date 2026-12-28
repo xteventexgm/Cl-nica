@@ -80,3 +80,23 @@ jobs:
           npm run test:security
       - name: Build production bundle
         run: npm run build
+
+  mobile-ci:
+    name: Mobile Typecheck & Unit Tests (Expo)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/mobile/package-lock.json
+      - name: Install mobile dependencies
+        run: npm ci
+      - name: Typecheck TypeScript (strict)
+        run: npm run typecheck
+      - name: Run Jest & RNTL unit tests
+        run: npm test -- --ci --watchAll=false
