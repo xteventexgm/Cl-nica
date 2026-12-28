@@ -1,0 +1,68 @@
+{
+  "expo": {
+    "name": "SIG Clínica Santa Lucía",
+    "slug": "sig-clinica-santa-lucia",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "sigclinica",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "ec.clinicasantalucia.sig",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "Se utiliza la cámara para escanear códigos QR/lotes y adjuntar evidencias documentales.",
+        "NSPhotoLibraryUsageDescription": "Permite seleccionar evidencias fotográficas para mermas y retiros controlados.",
+        "NFCReaderUsageDescription": "Lee etiquetas RFID/NFC de medicamentos controlados en el gabinete de seguridad."
+      }
+    },
+    "android": {
+      "package": "ec.clinicasantalucia.sig",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.NFC",
+        "android.permission.INTERNET"
+      ],
+      "adaptiveIcon": {
+        "backgroundColor": "#0E6F73",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "static",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Permite escanear códigos QR de lotes y etiquetas RFID desde el móvil."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Permite adjuntar evidencias fotográficas a MinIO (SHA-256).",
+          "cameraPermission": "Permite fotografiar actas y evidencias de merma."
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0E6F73",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 76
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
