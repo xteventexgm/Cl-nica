@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #f6f8f9;
+  --bg-surface: #ffffff;
+  --border-subtle: #dde5e9;
+  --ink-primary: #10242d;
+  --ink-secondary: #4f6670;
+  --accent-primary: #0e6f73;
+  --accent-hover: #0a595c;
+  --state-ok: #157f56;
+  --state-warn: #b86b14;
+  --state-crit: #be2b35;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+code,
+pre,
+.font-mono-code {
+  font-family: 'Cascadia Mono', 'Cascadia Code', Consolas, ui-monospace, SFMono-Regular, monospace;
+}

@@ -1,0 +1,28 @@
+{
+  "name": "@sig-clinica/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SIG Clínica Santa Lucía — Frontend Web de pruebas (React 19 + Next.js 16 + TypeScript)",
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint \"src/**/*.{ts,tsx}\""
+  },
+  "dependencies": {
+    "lucide-react": "^0.475.0",
+    "next": "^16.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.0.15",
+    "@types/node": "^22.13.10",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "eslint": "^9.22.0",
+    "tailwindcss": "^4.0.15",
+    "typescript": "^5.8.2"
+  }
+}
