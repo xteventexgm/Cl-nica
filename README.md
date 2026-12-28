@@ -54,7 +54,8 @@ Cl-nica/
 - **Guía completa del Backend para Frontend (Web, Móvil e IAs):** [docs/api/BACKEND_GUIA_FRONTEND.md](docs/api/BACKEND_GUIA_FRONTEND.md)
 - **Tipos TypeScript oficiales de la API (`/api/v1`):** [docs/api/api-types.ts](docs/api/api-types.ts)
 - **Especificación OpenAPI 3.1 (56 rutas):** [docs/api/openapi.json](docs/api/openapi.json) y resumen de eventos/MQTT en [docs/api/contracts.md](docs/api/contracts.md)
-- **Guías de arranque local:** [backend/README.md](backend/README.md) y [frontend/web/README.md](frontend/web/README.md)
+- **Guías de arranque local:** [backend/README.md](backend/README.md), [frontend/web/README.md](frontend/web/README.md) y [frontend/mobile/README.md](frontend/mobile/README.md)
+- **Manual de usuario móvil (Expo / React Native):** [docs/manuales/MANUAL_MOVIL_EXPO.md](docs/manuales/MANUAL_MOVIL_EXPO.md)
 - **Decisiones de arquitectura (ADR-001 a ADR-007):** [docs/adr/README.md](docs/adr/README.md)
 
 ## Convenciones de Trabajo en Equipo
